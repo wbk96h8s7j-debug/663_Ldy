@@ -6,7 +6,7 @@
 </template>
 
 <script setup>
-import { onMounted, onUnmounted } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { getDeviceType } from './utils/device.js'
 import { loadRemoteConfig } from './stores/siteConfig.js'
@@ -14,13 +14,16 @@ import Toast from './components/common/Toast.vue'
 
 const router = useRouter()
 
-let lastDevice = getDeviceType()
+const currentDevice = ref(getDeviceType())
+
+let lastDevice = currentDevice.value
 
 function handleResize() {
-  const currentDevice = getDeviceType()
-  if (currentDevice !== lastDevice) {
-    lastDevice = currentDevice
-    router.replace(`/${currentDevice}`)
+  const nextDevice = getDeviceType()
+  currentDevice.value = nextDevice
+  if (nextDevice !== lastDevice) {
+    lastDevice = nextDevice
+    router.replace(`/${nextDevice}`)
   }
 }
 
@@ -35,3 +38,9 @@ onUnmounted(() => {
   window.removeEventListener('resize', handleResize)
 })
 </script>
+
+<style scoped>
+#app-root {
+  min-height: 100vh;
+}
+</style>
