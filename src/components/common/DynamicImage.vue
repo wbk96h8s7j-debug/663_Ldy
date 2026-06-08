@@ -16,6 +16,7 @@
     </div>
     <img
       v-if="resolvedSrc"
+      :key="imageRetryKey"
       :src="resolvedSrc"
       :alt="alt"
       :class="['dynamic-image-img', imgClass, { 'is-loaded': imageLoaded }]"
@@ -32,6 +33,7 @@
 <script setup>
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { configLoaded } from '@/stores/siteConfig.js'
+import { useRetryableSrc } from '@/utils/retryableSrc.js'
 import projectPlaceholderPc from '@/assets/images/webp/project-placeholder-pc.webp'
 import projectPlaceholderH5 from '@/assets/images/webp/project-placeholder-h5.webp'
 
@@ -53,6 +55,9 @@ const props = defineProps({
   timeoutLabel: { type: String, default: '图片加载较慢，请稍候...' },
   pendingLabel: { type: String, default: '内容加载中...' },
   timeoutMs: { type: Number, default: 8000 },
+  retryCount: { type: Number, default: 12 },
+  retryBaseDelayMs: { type: Number, default: 600 },
+  retryMaxDelayMs: { type: Number, default: 5000 },
   /** 浏览器调度优先级：high / low / auto；空则不设置（保持默认） */
   fetchPriority: { type: String, default: '' },
   loading: { type: String, default: '' },
@@ -89,13 +94,22 @@ const autoFallbackSrc = computed(() => {
 
 const fallbackSrcValue = computed(() => (props.fallbackSrc || '').trim() || autoFallbackSrc.value)
 
-const resolvedSrc = computed(() => {
+const baseResolvedSrc = computed(() => {
   const remote = remoteSrcValue.value
   const fallback = fallbackSrcValue.value
   if (remote && !remoteFailed.value) return remote
   if (remoteFailed.value && fallback && !fallbackFailed.value) return fallback
   return ''
 })
+
+const retryableImage = useRetryableSrc(baseResolvedSrc, {
+  maxRetries: props.retryCount,
+  baseDelayMs: props.retryBaseDelayMs,
+  maxDelayMs: props.retryMaxDelayMs,
+})
+
+const resolvedSrc = retryableImage.currentSrc
+const imageRetryKey = retryableImage.retryKey
 
 const isWaitingForConfig = computed(() => !configLoaded.value && !remoteSrcValue.value && !remoteFailed.value)
 
@@ -168,14 +182,21 @@ watch(
 )
 
 const handleLoad = () => {
+  retryableImage.handleLoad()
   clearSlowTimer()
   imageLoaded.value = true
   isSlowLoading.value = false
 }
 
 const handleError = () => {
+  const currentBaseSrc = baseResolvedSrc.value
   const remote = remoteSrcValue.value
-  if (resolvedSrc.value && resolvedSrc.value === remote) {
+  if (currentBaseSrc && currentBaseSrc === remote && retryableImage.handleError()) {
+    imageLoaded.value = false
+    return
+  }
+
+  if (currentBaseSrc && currentBaseSrc === remote) {
     remoteFailed.value = true
   } else {
     fallbackFailed.value = true

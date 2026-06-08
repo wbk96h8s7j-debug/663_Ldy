@@ -1,9 +1,36 @@
 <template>
   <header class="h5-topbar">
     <div class="brand">
-      <img class="brand-logo" :src="images.logo_main" alt="Logo" width="96" height="96" />
-      <img class="brand-text" :src="images.logo_text" alt="Brand" height="56" />
-      <img class="brand-domain" :src="images.logo_domain" alt="Domain" height="36" />
+      <DynamicImage
+        class="brand-logo"
+        :remote-src="images.logo_main"
+        alt="Logo"
+        img-class="brand-logo-img"
+        aspect-ratio="1 / 1"
+        height="24px"
+        border-radius="0"
+        loading="eager"
+      />
+      <DynamicImage
+        class="brand-text"
+        :remote-src="images.logo_text"
+        alt="Brand"
+        img-class="brand-text-img"
+        aspect-ratio="211 / 84"
+        height="14px"
+        border-radius="0"
+        loading="eager"
+      />
+      <DynamicImage
+        class="brand-domain"
+        :remote-src="images.logo_domain"
+        alt="Domain"
+        img-class="brand-domain-img"
+        aspect-ratio="313 / 54"
+        height="11px"
+        border-radius="0"
+        loading="eager"
+      />
     </div>
 
     <div class="search-pill">
@@ -46,6 +73,7 @@
 
 <script setup>
 import { computed, ref, watchEffect, onMounted, onBeforeUnmount } from 'vue'
+import DynamicImage from '@/components/common/DynamicImage.vue'
 import { images } from '@/stores/siteConfig.js'
 import { SEARCH_CONFIG, TG_OFFICIAL_CHANNEL, CUSTOMER_SERVICE, COMPLAINT_CONTACT } from '@/config/contacts.js'
 import { verifyOfficialHandle } from '@/utils/verify.js'
@@ -161,12 +189,12 @@ onBeforeUnmount(() => {
 
 .brand-logo {
   height: 24px;
-  width: auto;
+  width: 24px;
 }
 
 .brand-text {
   height: 14px;
-  width: auto;
+  width: 36px;
 }
 
 .brand-domain {
@@ -177,12 +205,29 @@ onBeforeUnmount(() => {
   .brand-domain {
     display: block;
     height: 11px;
-    width: auto;
+    width: 64px;
   }
 
   .brand {
     gap: 6px;
   }
+}
+
+:deep(.brand-logo-img),
+:deep(.brand-text-img),
+:deep(.brand-domain-img) {
+  object-fit: contain;
+}
+
+:deep(.brand .image-placeholder) {
+  border: 0;
+  background: transparent;
+}
+
+:deep(.brand .placeholder-icon),
+:deep(.brand .placeholder-spinner),
+:deep(.brand .placeholder-label) {
+  display: none;
 }
 
 .search-pill {

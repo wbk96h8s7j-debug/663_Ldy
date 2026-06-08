@@ -11,11 +11,26 @@
           target="_blank"
           rel="noopener noreferrer"
         >
-          <img class="partner-avatar" :src="COMPLAINT_CONTACT.avatar" :alt="COMPLAINT_CONTACT.name + ' 头像'" loading="lazy"
-            width="88" height="88" />
+          <DynamicImage
+            class="partner-avatar"
+            :remote-src="COMPLAINT_CONTACT.avatar"
+            :alt="COMPLAINT_CONTACT.name + ' 头像'"
+            aspect-ratio="1 / 1"
+            height="48px"
+            border-radius="50%"
+            loading="lazy"
+          />
         </a>
-        <img v-else class="partner-avatar" :src="COMPLAINT_CONTACT.avatar" :alt="COMPLAINT_CONTACT.name + ' 头像'" loading="lazy"
-          width="88" height="88" />
+        <DynamicImage
+          v-else
+          class="partner-avatar"
+          :remote-src="COMPLAINT_CONTACT.avatar"
+          :alt="COMPLAINT_CONTACT.name + ' 头像'"
+          aspect-ratio="1 / 1"
+          height="48px"
+          border-radius="50%"
+          loading="lazy"
+        />
         <div class="partner-name">{{ COMPLAINT_CONTACT.name }}</div>
       </div>
 
@@ -36,6 +51,7 @@
 </template>
 
 <script setup>
+import DynamicImage from '@/components/common/DynamicImage.vue'
 import H5SectionPanel from '@/components/h5/H5SectionPanel.vue'
 import { COMPLAINT_CONTACT } from '@/config/contacts.js'
 import { copyToClipboard } from '@/utils/copy.js'
@@ -71,6 +87,11 @@ function copy(text) {
   border-radius: 50%;
   object-fit: cover;
   flex-shrink: 0;
+}
+
+:deep(.partner-avatar .image-placeholder) {
+  border: 0;
+  background: #060606;
 }
 
 .avatar-link {

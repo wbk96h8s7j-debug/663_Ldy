@@ -5,22 +5,27 @@
         <video
           ref="videoRef"
           class="video-card about-media"
-          :poster="images.about_cover_pc || undefined"
           autoplay
           :muted="isMuted"
           preload="metadata"
           playsinline
+          @loadedmetadata="handleVideoLoad"
+          @canplay="handleVideoLoad"
           @play="isPlaying = true"
           @pause="isPlaying = false"
+          @error="handleVideoError"
           @click="toggleVideo"
         >
-          <source :src="images.about_video_pc" />
+          <source v-if="retryVideoSrc" :src="retryVideoSrc" @error="handleVideoError" />
         </video>
-        <img
+        <DynamicImage
           v-if="images.about_cover_pc && !isPlaying"
           class="video-poster-cover"
-          :src="images.about_cover_pc"
+          :remote-src="images.about_cover_pc"
           alt=""
+          img-class="video-poster-cover-img"
+          height="100%"
+          border-radius="16px"
           @click="playVideo"
         />
       </template>
@@ -51,6 +56,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import DynamicImage from '@/components/common/DynamicImage.vue'
 import PcSectionPanel from '@/components/pc/PcSectionPanel.vue'
 import { images, remoteSiteMeta } from '@/stores/siteConfig.js'
+import { useRetryableSrc } from '@/utils/retryableSrc.js'
 
 const aboutTitle = computed(() => {
   const siteName = (remoteSiteMeta.value?.name || '').trim()
@@ -61,6 +67,11 @@ const aboutTitle = computed(() => {
 const videoRef = ref(null)
 const isPlaying = ref(false)
 const isMuted = ref(true)
+const aboutVideoSrc = computed(() => (images.about_video_pc || '').trim())
+const videoRetry = useRetryableSrc(aboutVideoSrc)
+const retryVideoSrc = videoRetry.currentSrc
+const videoRetryKey = videoRetry.retryKey
+let lastVideoErrorSrc = ''
 
 function playVideo() {
   const video = videoRef.value
@@ -93,12 +104,27 @@ function enableSound(video) {
   if (video.volume === 0) video.volume = 1
 }
 
+function handleVideoLoad() {
+  lastVideoErrorSrc = ''
+  videoRetry.handleLoad()
+}
+
+function handleVideoError() {
+  const src = retryVideoSrc.value
+  if (src && lastVideoErrorSrc === src) return
+  lastVideoErrorSrc = src
+
+  if (videoRetry.handleError()) return
+  isPlaying.value = false
+}
+
 watch(
-  () => images.about_video_pc,
-  async (videoSrc) => {
+  () => [retryVideoSrc.value, videoRetryKey.value],
+  async ([videoSrc]) => {
     if (!videoSrc) {
       isPlaying.value = false
       isMuted.value = true
+      lastVideoErrorSrc = ''
       return
     }
 
@@ -109,6 +135,8 @@ watch(
 
     isMuted.value = true
     video.muted = true
+    lastVideoErrorSrc = ''
+    video.load()
     await video.play().catch(() => {
       isPlaying.value = false
     })
@@ -159,6 +187,15 @@ watch(
   border-radius: 16px;
   object-fit: cover;
   cursor: pointer;
+}
+
+:deep(.video-poster-cover-img) {
+  object-fit: cover;
+}
+
+:deep(.video-poster-cover .image-placeholder) {
+  border: 0;
+  background: #060606;
 }
 
 .play-button {

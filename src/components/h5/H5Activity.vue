@@ -18,7 +18,16 @@
               <div class="activity-label-text">{{ card.label }}</div>
             </div>
             <div class="visual-card" :class="{ 'has-card-image': !!card.h5Image }">
-              <img v-if="card.h5Image" class="activity-visual-img" :src="card.h5Image" alt="" loading="lazy" />
+              <DynamicImage
+                v-if="card.h5Image"
+                class="activity-visual-img"
+                :remote-src="card.h5Image"
+                alt=""
+                img-class="activity-visual-img-inner"
+                height="100%"
+                border-radius="8px"
+                loading="lazy"
+              />
             </div>
           </div>
         </div>
@@ -61,6 +70,7 @@
 
 <script setup>
 import { ref, computed } from 'vue'
+import DynamicImage from '@/components/common/DynamicImage.vue'
 import H5SectionPanel from '@/components/h5/H5SectionPanel.vue'
 import { BUSINESS_CONTACT, TG_RECRUIT_GROUP, TG_OFFICIAL_CHANNEL } from '@/config/contacts.js'
 import { activities, activityToHtml } from '@/stores/siteConfig.js'
@@ -273,6 +283,15 @@ function hasActivityData(card) {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+:deep(.activity-visual-img-inner) {
+  object-fit: cover;
+}
+
+:deep(.activity-visual-img .image-placeholder) {
+  border: 0;
+  background: #060606;
 }
 
 .visual-card::before {

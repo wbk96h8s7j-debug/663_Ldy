@@ -21,7 +21,15 @@
         <div class="partner-list" :class="{ 'partner-list--featured': shouldFeatureFirstCard(promotePartners) }">
           <div v-for="p in promotePartners" :key="p.handle" class="partner-card">
             <a :href="p.url" target="_blank" rel="noopener noreferrer" class="avatar-link live-avatar-link">
-              <img class="partner-avatar" :src="p.avatar" :alt="p.name" loading="lazy" width="80" height="80" />
+              <DynamicImage
+                class="partner-avatar"
+                :remote-src="p.avatar"
+                :alt="p.name"
+                aspect-ratio="1 / 1"
+                height="64px"
+                border-radius="50%"
+                loading="lazy"
+              />
             </a>
             <div class="partner-name">{{ p.name }}</div>
             <div class="partner-handle">
@@ -51,7 +59,15 @@
         <div class="partner-list" :class="{ 'partner-list--featured': shouldFeatureFirstCard(thirdPartners) }">
           <div v-for="p in thirdPartners" :key="p.handle" class="partner-card">
             <a :href="p.url" target="_blank" rel="noopener noreferrer" class="avatar-link live-avatar-link">
-              <img class="partner-avatar" :src="p.avatar" :alt="p.name" />
+              <DynamicImage
+                class="partner-avatar"
+                :remote-src="p.avatar"
+                :alt="p.name"
+                aspect-ratio="1 / 1"
+                height="64px"
+                border-radius="50%"
+                loading="lazy"
+              />
             </a>
             <div class="partner-name">{{ p.name }}</div>
             <div class="partner-handle">
@@ -75,6 +91,7 @@
 </template>
 
 <script setup>
+import DynamicImage from '@/components/common/DynamicImage.vue'
 import H5SectionPanel from '@/components/h5/H5SectionPanel.vue'
 import H5Guarantee from '@/components/h5/H5Guarantee.vue'
 import { PROMOTE_PARTNERS, THIRD_PARTNERS } from '@/config/contacts.js'
@@ -242,6 +259,11 @@ function shouldFeatureFirstCard(partners) {
   border-radius: 50%;
   object-fit: cover;
   flex-shrink: 0;
+}
+
+:deep(.partner-avatar .image-placeholder) {
+  border: 0;
+  background: #060606;
 }
 
 .partner-name {

@@ -23,7 +23,15 @@
           <div v-for="p in promotePartners" :key="p.handle" class="partner-card">
             <div class="partner-profile">
               <a :href="p.url" target="_blank" rel="noopener noreferrer" class="avatar-link live-avatar-link">
-                <img class="partner-avatar" :src="p.avatar" :alt="p.name" loading="lazy" width="88" height="88" />
+                <DynamicImage
+                  class="partner-avatar"
+                  :remote-src="p.avatar"
+                  :alt="p.name"
+                  aspect-ratio="1 / 1"
+                  height="88px"
+                  border-radius="50%"
+                  loading="lazy"
+                />
               </a>
               <div class="partner-name">{{ p.name }}</div>
             </div>
@@ -59,7 +67,15 @@
           <div v-for="p in thirdPartners" :key="p.handle" class="partner-card">
             <div class="partner-profile">
               <a :href="p.url" target="_blank" rel="noopener noreferrer" class="avatar-link live-avatar-link">
-                <img class="partner-avatar" :src="p.avatar" :alt="p.name" loading="lazy" width="88" height="88" />
+                <DynamicImage
+                  class="partner-avatar"
+                  :remote-src="p.avatar"
+                  :alt="p.name"
+                  aspect-ratio="1 / 1"
+                  height="88px"
+                  border-radius="50%"
+                  loading="lazy"
+                />
               </a>
               <div class="partner-name">{{ p.name }}</div>
             </div>
@@ -88,6 +104,7 @@
 </template>
 
 <script setup>
+import DynamicImage from '@/components/common/DynamicImage.vue'
 import PcSectionPanel from '@/components/pc/PcSectionPanel.vue'
 import PcGuarantee from '@/components/pc/PcGuarantee.vue'
 import { PROMOTE_PARTNERS, THIRD_PARTNERS } from '@/config/contacts.js'
@@ -266,6 +283,11 @@ margin-top: 34px;
   border-radius: 50%;
   object-fit: cover;
   flex-shrink: 0;
+}
+
+:deep(.partner-avatar .image-placeholder) {
+  border: 0;
+  background: #060606;
 }
 
 .partner-name {
