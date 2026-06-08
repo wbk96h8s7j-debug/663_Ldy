@@ -5,7 +5,7 @@
       alt="核心价值观展示图"
       img-class="values-img"
       label="核心价值观配置效果图 (待上传)"
-      aspect-ratio="334 / 96"
+      aspect-ratio="334 / 171"
     />
   </H5SectionPanel>
 </template>
