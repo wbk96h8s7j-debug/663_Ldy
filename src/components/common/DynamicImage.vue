@@ -224,7 +224,7 @@ onBeforeUnmount(clearSlowTimer)
   width: 100%;
   height: 100%;
   opacity: 0;
-  object-fit: cover;
+  /* object-fit: cover; */
   transition: opacity 180ms ease;
 }
 
