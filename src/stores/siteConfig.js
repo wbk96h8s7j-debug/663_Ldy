@@ -177,6 +177,8 @@ export const PROMOTE_PARTNERS = reactive([])
 
 export const THIRD_PARTNERS = reactive([])
 
+export const AD_PARTNERS = reactive([])
+
 // ========== 搜索配置 ==========
 export const SEARCH_CONFIG = reactive({
   placeholder: '',
@@ -319,6 +321,12 @@ export async function loadRemoteConfig() {
   }
   if (data.third_partners && Array.isArray(data.third_partners)) {
     THIRD_PARTNERS.splice(0, THIRD_PARTNERS.length, ...data.third_partners.map(p => ({
+      ...p,
+      avatar: resolveAssetUrl(p.avatar) || logoMain
+    })))
+  }
+  if (data.ad_partners && Array.isArray(data.ad_partners)) {
+    AD_PARTNERS.splice(0, AD_PARTNERS.length, ...data.ad_partners.map(p => ({
       ...p,
       avatar: resolveAssetUrl(p.avatar) || logoMain
     })))

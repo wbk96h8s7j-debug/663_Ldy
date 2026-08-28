@@ -2,7 +2,7 @@
   <H5SectionPanel section-id="business" title="官方商务" desc="只认准以下商务人员，其他勿信，谨防被骗">
     <div class="section-card">
       <!-- 推广招商部 -->
-      <div class="dept-block">
+      <div v-if="promotePartners.length" class="dept-block">
         <div class="dept-header">
           <div class="dept-label">
             <div class="dept-label-text">推广招商部</div>
@@ -40,7 +40,7 @@
         </div>
       </div>
       <!-- 支付通道招商部 -->
-      <div class="dept-block">
+      <div v-if="thirdPartners.length" class="dept-block">
         <div class="dept-header">
           <div class="dept-label">
             <div class="dept-label-text">支付通道招商部</div>
@@ -79,6 +79,45 @@
         </div>
       </div>
 
+      <!-- 广告投放招商部 -->
+      <div v-if="adPartners.length" class="dept-block">
+        <div class="dept-header">
+          <div class="dept-label">
+            <div class="dept-label-text">广告投放招商部</div>
+          </div>
+          <div class="dept-label-hint-wrap">
+            <img
+              class="dept-label-hint"
+              :src="deptHintH5"
+              alt="点击头像获取 TG 联系方式"
+              loading="lazy"
+              width="416"
+              height="53"
+            />
+          </div>
+        </div>
+        <div class="partner-list" :class="{ 'partner-list--featured': shouldFeatureFirstCard(adPartners) }">
+          <div v-for="p in adPartners" :key="p.handle" class="partner-card">
+            <a :href="p.url" target="_blank" rel="noopener noreferrer" class="avatar-link live-avatar-link">
+              <DynamicImage
+                class="partner-avatar"
+                :remote-src="p.avatar"
+                :alt="p.name"
+                aspect-ratio="1 / 1"
+                height="64px"
+                border-radius="50%"
+                loading="lazy"
+              />
+            </a>
+            <div class="partner-name">{{ p.name }}</div>
+            <div class="partner-handle">
+              <img class="icon-tg" src="@/assets/images/webp/icon-telegram.webp" alt="Telegram" />
+              <div>{{ p.handle }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <section id="guarantee">
         <H5Guarantee embedded />
       </section>
@@ -94,13 +133,14 @@
 import DynamicImage from '@/components/common/DynamicImage.vue'
 import H5SectionPanel from '@/components/h5/H5SectionPanel.vue'
 import H5Guarantee from '@/components/h5/H5Guarantee.vue'
-import { PROMOTE_PARTNERS, THIRD_PARTNERS } from '@/config/contacts.js'
+import { PROMOTE_PARTNERS, THIRD_PARTNERS, AD_PARTNERS } from '@/config/contacts.js'
 import { copyToClipboard } from '@/utils/copy.js'
 import collabBannerH5 from '@/assets/images/webp/collab-banner-h5-ui.webp'
 import deptHintH5 from '@/assets/images/webp/dept-hint-h5.webp'
 
 const promotePartners = PROMOTE_PARTNERS
 const thirdPartners = THIRD_PARTNERS
+const adPartners = AD_PARTNERS
 
 function copy(text) {
   copyToClipboard(text)

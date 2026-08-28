@@ -51,6 +51,10 @@ const seedData = [
       { name: '合兴', handle: '@HX_88888', url: 'https://t.me/HX_88888', avatar: '' },
     ]
   },
+  {
+    key: 'ad_partners', label: '广告投放招商部', category: 'partners',
+    value: []
+  },
 
   // =========== 活动专栏 ===========
   {

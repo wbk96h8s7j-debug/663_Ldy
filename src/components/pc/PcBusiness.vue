@@ -3,7 +3,7 @@
     <!-- 主卡片：两个部门同时显示 -->
     <div class="section-card">
       <!-- 推广招商部 -->
-      <div class="dept-block">
+      <div v-if="promotePartners.length" class="dept-block">
         <div class="dept-header">
           <div class="dept-label">
             <div class="dept-label-text">{{ promoteDeptLabel }}</div>
@@ -47,7 +47,7 @@
       </div>
 
       <!-- 支付通道招商部 -->
-      <div class="dept-block">
+      <div v-if="thirdPartners.length" class="dept-block">
         <div class="dept-header">
           <div class="dept-label">
             <div class="dept-label-text">{{ thirdDeptLabel }}</div>
@@ -91,6 +91,50 @@
         </div>
       </div>
 
+      <!-- 广告投放招商部 -->
+      <div v-if="adPartners.length" class="dept-block">
+        <div class="dept-header">
+          <div class="dept-label">
+            <div class="dept-label-text">{{ adDeptLabel }}</div>
+          </div>
+          <div class="dept-label-hint-wrap">
+            <img
+              class="dept-label-hint"
+              :src="deptHintPc"
+              alt="点击头像获取 TG 联系方式"
+              loading="lazy"
+              width="464"
+              height="53"
+            />
+          </div>
+        </div>
+        <div class="partner-list">
+          <div v-for="p in adPartners" :key="p.handle" class="partner-card">
+            <div class="partner-profile">
+              <a :href="p.url" target="_blank" rel="noopener noreferrer" class="avatar-link live-avatar-link">
+                <DynamicImage
+                  class="partner-avatar"
+                  :remote-src="p.avatar"
+                  :alt="p.name"
+                  aspect-ratio="1 / 1"
+                  height="88px"
+                  border-radius="50%"
+                  loading="lazy"
+                />
+              </a>
+              <div class="partner-name">{{ p.name }}</div>
+            </div>
+            <div class="partner-handle-row">
+              <div class="partner-handle">
+                <img class="icon-tg" src="@/assets/images/webp/icon-telegram.webp" alt="Telegram" loading="lazy"
+                  width="34" height="32" />
+                <div class="tg-content">{{ p.handle }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <section id="guarantee">
         <PcGuarantee embedded />
       </section>
@@ -107,16 +151,18 @@
 import DynamicImage from '@/components/common/DynamicImage.vue'
 import PcSectionPanel from '@/components/pc/PcSectionPanel.vue'
 import PcGuarantee from '@/components/pc/PcGuarantee.vue'
-import { PROMOTE_PARTNERS, THIRD_PARTNERS } from '@/config/contacts.js'
+import { PROMOTE_PARTNERS, THIRD_PARTNERS, AD_PARTNERS } from '@/config/contacts.js'
 import { copyToClipboard } from '@/utils/copy.js'
 import deptHintPc from '@/assets/images/webp/dept-hint-pc.webp'
 
 const promotePartners = PROMOTE_PARTNERS
 const thirdPartners = THIRD_PARTNERS
+const adPartners = AD_PARTNERS
 
 // 部门标签固定文案，不走后台动态配置
 const promoteDeptLabel = '推广招商部'
 const thirdDeptLabel = '支付通道招商部'
+const adDeptLabel = '广告投放招商部'
 
 function copy(text) {
   copyToClipboard(text)

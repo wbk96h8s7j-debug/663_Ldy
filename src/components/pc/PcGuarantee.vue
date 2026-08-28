@@ -71,7 +71,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import PcSectionPanel from '@/components/pc/PcSectionPanel.vue'
-import { GUARANTEE_ACCOUNTS, PROMOTE_PARTNERS, THIRD_PARTNERS } from '@/config/contacts.js'
+import { GUARANTEE_ACCOUNTS, PROMOTE_PARTNERS, THIRD_PARTNERS, AD_PARTNERS } from '@/config/contacts.js'
 import { showToast } from '@/utils/toast.js'
 
 const inputId = ref('')
@@ -93,7 +93,7 @@ const panelProps = computed(() => props.embedded
 // 响应式计算所有官方 handles（API 更新后自动变化）
 const allOfficialHandles = computed(() => {
   const handles = [...GUARANTEE_ACCOUNTS]
-  ;[...PROMOTE_PARTNERS, ...THIRD_PARTNERS].forEach(p => {
+  ;[...PROMOTE_PARTNERS, ...THIRD_PARTNERS, ...AD_PARTNERS].forEach(p => {
     if (p.handle && !handles.includes(p.handle)) {
       handles.push(p.handle)
     }

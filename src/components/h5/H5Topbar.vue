@@ -75,7 +75,15 @@
 import { computed, ref, watchEffect, onMounted, onBeforeUnmount } from 'vue'
 import DynamicImage from '@/components/common/DynamicImage.vue'
 import { images } from '@/stores/siteConfig.js'
-import { SEARCH_CONFIG, TG_OFFICIAL_CHANNEL, CUSTOMER_SERVICE, COMPLAINT_CONTACT } from '@/config/contacts.js'
+import {
+  SEARCH_CONFIG,
+  TG_OFFICIAL_CHANNEL,
+  CUSTOMER_SERVICE,
+  COMPLAINT_CONTACT,
+  PROMOTE_PARTNERS,
+  THIRD_PARTNERS,
+  AD_PARTNERS,
+} from '@/config/contacts.js'
 import { verifyOfficialHandle } from '@/utils/verify.js'
 import { showToast } from '@/utils/toast.js'
 
@@ -84,8 +92,9 @@ const isMenuOpen = ref(false)
 const menuWrapRef = ref(null)
 
 const menuItems = computed(() => [
-  { key: 'promote-business', label: '推广招商部', targetId: 'business' },
-  { key: 'payment-business', label: '支付通道招商部', targetId: 'business' },
+  ...(PROMOTE_PARTNERS.length ? [{ key: 'promote-business', label: '推广招商部', targetId: 'business' }] : []),
+  ...(THIRD_PARTNERS.length ? [{ key: 'payment-business', label: '支付通道招商部', targetId: 'business' }] : []),
+  ...(AD_PARTNERS.length ? [{ key: 'ad-business', label: '广告投放招商部', targetId: 'business' }] : []),
   { key: 'guarantee', label: '担保验证', targetId: 'guarantee' },
   { key: 'activity', label: '活动专栏', targetId: 'activity' },
   { key: 'tg-channel', label: 'TG官方频道', externalUrl: TG_OFFICIAL_CHANNEL.url },

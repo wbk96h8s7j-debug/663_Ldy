@@ -329,9 +329,10 @@
     <!-- ===== 商务人员 ===== -->
     <div class="section-panel" id="section-partners">
       <h1 class="page-title">商务人员 <span class="current-site-badge" id="badge-partners"></span></h1>
-      <p class="page-desc">管理推广招商部和支付通道招商部人员</p>
+      <p class="page-desc">管理推广招商部、支付通道招商部和广告投放招商部人员</p>
       <div class="card"><div class="card-title">📣 推广招商部 <button class="btn btn-sm btn-outline" onclick="addPartner('promote')">+ 添加</button></div><div id="promote-list"></div></div>
       <div class="card"><div class="card-title">💳 支付通道招商部 <button class="btn btn-sm btn-outline" onclick="addPartner('third')">+ 添加</button></div><div id="third-list"></div></div>
+      <div class="card"><div class="card-title">🎯 广告投放招商部 <button class="btn btn-sm btn-outline" onclick="addPartner('ad')">+ 添加</button></div><div id="ad-list"></div></div>
       <div class="save-bar"><button class="btn btn-primary" onclick="savePartners()">💾 保存</button></div>
     </div>
 
@@ -874,7 +875,7 @@ function populateAllForms() {
   const ch=c.tg_official_channel||{};setVal('tg_channel_label',ch.label||'');setVal('tg_channel_handle',ch.handle||'');setVal('tg_channel_url',ch.url||'');setVal('tg_channel_avatar',ch.avatar||'')
   const cs=c.customer_service||{};setVal('customer_handle',cs.handle||'');setVal('customer_url',cs.url||'');setVal('customer_avatar',cs.avatar||'')
   const co=c.complaint_contact||{};setVal('complaint_name',co.name||'');setVal('complaint_handle',co.handle||'');setVal('complaint_url',co.url||'');setVal('complaint_avatar',co.avatar||'')
-  renderPartnerList('promote',c.promote_partners||[]);renderPartnerList('third',c.third_partners||[])
+  renderPartnerList('promote',c.promote_partners||[]);renderPartnerList('third',c.third_partners||[]);renderPartnerList('ad',c.ad_partners||[])
   renderActivities(c.activities||[])
   renderGuaranteeTags(c.guarantee_accounts||[])
   const sc=c.search_config||{};setVal('search_placeholder',sc.placeholder||'');setVal('search_defaultValue',sc.defaultValue||'');setVal('search_successText',sc.successText||'');setVal('search_failText',sc.failText||'')
@@ -902,18 +903,20 @@ async function saveContacts(){
 }
 
 // Partners
-let promotePartners=[],thirdPartners=[]
-function renderPartnerList(type,data){if(type==='promote')promotePartners=[...data];else thirdPartners=[...data];const list=type==='promote'?promotePartners:thirdPartners;document.getElementById(`${type}-list`).innerHTML=list.map((p,i)=>`<div class="list-item"><div class="list-item-content"><div class="inline-form"><div><label class="form-label">名称</label><input class="form-input" value="${esc(p.name)}" maxlength="10" onchange="updatePartner('${type}',${i},'name',this.value)" /></div><div><label class="form-label">Handle</label><input class="form-input" value="${esc(p.handle)}" maxlength="30" onchange="updatePartner('${type}',${i},'handle',this.value)" /></div><div><label class="form-label">链接</label><input class="form-input" value="${esc(p.url)}" maxlength="200" onchange="updatePartner('${type}',${i},'url',this.value)" /></div><div style="flex:1.2;"><label class="form-label">头像URL(必填)</label><div style="display:flex;gap:4px;"><input class="form-input" id="avatar_input_${type}_${i}" value="${esc(p.avatar||'')}" placeholder="纯URL" onchange="updatePartner('${type}',${i},'avatar',this.value)" style="flex:1" /><button class="btn btn-sm btn-outline" onclick="triggerAvatarUpload(document.getElementById('avatar_input_${type}_${i}'))">⬆️上传</button></div></div></div></div><button class="btn btn-sm btn-danger" onclick="removePartner('${type}',${i})">删除</button></div>`).join('')}
-function addPartner(t){(t==='promote'?promotePartners:thirdPartners).push({name:'',handle:'',url:'',avatar:''});renderPartnerList(t,t==='promote'?promotePartners:thirdPartners)}
-function removePartner(t,i){(t==='promote'?promotePartners:thirdPartners).splice(i,1);renderPartnerList(t,t==='promote'?promotePartners:thirdPartners)}
-function updatePartner(t,i,f,v){(t==='promote'?promotePartners:thirdPartners)[i][f]=v}
+let promotePartners=[],thirdPartners=[],adPartners=[]
+function getPartnerList(type){return type==='promote'?promotePartners:type==='third'?thirdPartners:adPartners}
+function setPartnerList(type,data){if(type==='promote')promotePartners=[...data];else if(type==='third')thirdPartners=[...data];else adPartners=[...data]}
+function renderPartnerList(type,data){setPartnerList(type,data);const list=getPartnerList(type);document.getElementById(`${type}-list`).innerHTML=list.map((p,i)=>`<div class="list-item"><div class="list-item-content"><div class="inline-form"><div><label class="form-label">名称</label><input class="form-input" value="${esc(p.name)}" maxlength="10" onchange="updatePartner('${type}',${i},'name',this.value)" /></div><div><label class="form-label">Handle</label><input class="form-input" value="${esc(p.handle)}" maxlength="30" onchange="updatePartner('${type}',${i},'handle',this.value)" /></div><div><label class="form-label">链接</label><input class="form-input" value="${esc(p.url)}" maxlength="200" onchange="updatePartner('${type}',${i},'url',this.value)" /></div><div style="flex:1.2;"><label class="form-label">头像URL(必填)</label><div style="display:flex;gap:4px;"><input class="form-input" id="avatar_input_${type}_${i}" value="${esc(p.avatar||'')}" placeholder="纯URL" onchange="updatePartner('${type}',${i},'avatar',this.value)" style="flex:1" /><button class="btn btn-sm btn-outline" onclick="triggerAvatarUpload(document.getElementById('avatar_input_${type}_${i}'))">⬆️上传</button></div></div></div></div><button class="btn btn-sm btn-danger" onclick="removePartner('${type}',${i})">删除</button></div>`).join('')}
+function addPartner(t){const list=getPartnerList(t);list.push({name:'',handle:'',url:'',avatar:''});renderPartnerList(t,list)}
+function removePartner(t,i){const list=getPartnerList(t);list.splice(i,1);renderPartnerList(t,list)}
+function updatePartner(t,i,f,v){getPartnerList(t)[i][f]=v}
 async function savePartners(){
-  for(let p of promotePartners.concat(thirdPartners)) {
+  for(let p of promotePartners.concat(thirdPartners,adPartners)) {
     if(!p.avatar || p.avatar.trim() === '') {
       return showToast(`人员【${p.name || '未命名'}】缺少必填的头像URL`, 'error')
     }
   }
-  const r=await apiPut('/api/admin/config'+siteQ(),{items:[{key:'promote_partners',value:promotePartners,category:'partners'},{key:'third_partners',value:thirdPartners,category:'partners'}]});if(!r)return;r.success?showToast('已保存'):showToast(r.error,'error')
+  const r=await apiPut('/api/admin/config'+siteQ(),{items:[{key:'promote_partners',value:promotePartners,category:'partners'},{key:'third_partners',value:thirdPartners,category:'partners'},{key:'ad_partners',value:adPartners,category:'partners'}]});if(!r)return;r.success?showToast('已保存'):showToast(r.error,'error')
 }
 
 // Activities — Structured Editor
